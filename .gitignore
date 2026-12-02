@@ -1,0 +1,47 @@
+*.txt
+Course.md
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+
+# --- FastAPI / ASGI ---
+uvicorn.workers.*
+
+# --- PostgreSQL ---
+*.db
+*.pg_dump
+*.sql.backup
+pgdata/
+
+# --- Docker ---
+docker-compose.override.yml
+.Dockerfile
+.docker/
+
+# --- IDE ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# --- Секретные данные ---
+secrets.json
+credentials.json
+*.pem
+*.key
+
+# --- Логирование ---
+logs/
+*.log
