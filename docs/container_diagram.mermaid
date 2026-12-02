@@ -1,0 +1,20 @@
+%% Container Diagram (C4 Level 2)
+%% Shows the internal containers and their interactions.
+
+graph TD
+  subgraph Bot
+    BotProcess[Telegram Bot Process]
+  end
+
+  subgraph API
+    APIServer[FastAPI Server]
+    DBConn[PostgreSQL Connection]
+  end
+
+  subgraph ExternalAPI_Group [External API]
+    ExternalAPI[an-api-of-ice-and-fire]
+  end
+
+  BotProcess -->|HTTP REST| APIServer
+  APIServer -->|SQL| DBConn
+  APIServer -->|HTTP GET| ExternalAPI

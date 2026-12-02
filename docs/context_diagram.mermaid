@@ -1,0 +1,22 @@
+%% Context Diagram (C4 Level 1)
+%% Shows the main external actors and systems interacting with the bot.
+
+graph TD
+  subgraph ExternalActors [External Actors]
+    User[Telegram User]
+  end
+
+  subgraph ExternalSystems [External Systems]
+    ExternalAPI["an-api-of-ice-and-fire (REST API)"]
+  end
+
+  subgraph InternalSystems [Internal Systems]
+    Bot["Telegram Bot (aiogram)"]
+    API[FastAPI Service]
+    DB[PostgreSQL Database]
+  end
+
+  User -->|Telegram Bot API| Bot
+  Bot -->|HTTP REST| API
+  API -->|SQL| DB
+  API -->|HTTP GET| ExternalAPI
