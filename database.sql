@@ -1,15 +1,22 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'game_status') THEN
+        CREATE TYPE game_status AS ENUM ('active', 'finished');
+    END IF;
+END$$;
+
+-- Никнейм игрока, пароль (Argon2) и Telegram ID
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    username VARCHAR(255) NOT NULL UNIQUE,     -- Никнейм игрока
-    password_hash VARCHAR(255) NOT NULL,        -- Хешированный пароль (Argon2)
-    telegram_id BIGINT NOT NULL UNIQUE,       -- Уникальный ID из Telegram
+    username VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    telegram_id BIGINT NOT NULL UNIQUE,
     registered_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
- 
 
---CREATE TYPE game_status AS ENUM ('active', 'finished');
-
--- Хранит активные и завершённые сессии игры конкретного пользователя
+-- Игровые сессии
 CREATE TABLE IF NOT EXISTS games (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     player_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -23,39 +30,43 @@ CREATE TABLE IF NOT EXISTS games (
     )
 );
 
--- Хранит вопросы, сгенерированные для конкретной игры
-  CREATE TABLE IF NOT EXISTS game_questions (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      game_id UUID NOT NULL REFERENCES games(id) ON DELETE CASCADE,
-      question_text TEXT NOT NULL,
-      options_json JSONB NOT NULL, -- Массив вариантов: [{"text": "...", "is_correct": true}, ...]
-      answer_json JSONB NOT NULL, -- Правильный ответ: {"correct_option_index": 1}
-      UNIQUE (id, game_id) -- предотвращаем конфликт ответов
-  );
+-- Вопросы конкретной игры. position задаёт порядок выдачи
+CREATE TABLE IF NOT EXISTS game_questions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    game_id UUID NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    position INT NOT NULL DEFAULT 0,
+    question_text TEXT NOT NULL,
+    options_json JSONB NOT NULL,
+    answer_json JSONB NOT NULL,
+    UNIQUE (id, game_id)
+);
 
-  CREATE TABLE IF NOT EXISTS game_answers (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      game_id UUID NOT NULL,
-      question_id UUID NOT NULL,
-      option_index INT NOT NULL CHECK (option_index >= 0), 
-      is_correct BOOLEAN NOT NULL,
-      answered_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-      UNIQUE (game_id, question_id),
-      FOREIGN KEY (question_id, game_id) REFERENCES game_questions(id, game_id) ON DELETE CASCADE
-  );
 
-  CREATE TABLE IF NOT EXISTS agreements (
-      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-      version INT NOT NULL UNIQUE,
-      text TEXT NOT NULL
-  );
+CREATE TABLE IF NOT EXISTS game_answers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    game_id UUID NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    question_id UUID NOT NULL,
+    option_index INT NOT NULL CHECK (option_index >= 0),
+    is_correct BOOLEAN NOT NULL,
+    answered_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE (game_id, question_id),
+    FOREIGN KEY (question_id, game_id)
+        REFERENCES game_questions(id, game_id) ON DELETE CASCADE
+);
 
-  CREATE TABLE IF NOT EXISTS user_agreements (
-      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      agreement_id INT NOT NULL REFERENCES agreements(id) ON DELETE RESTRICT,
-      accepted_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-      PRIMARY KEY (user_id, agreement_id)
-  );
+CREATE TABLE IF NOT EXISTS agreements (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    version INT NOT NULL UNIQUE,
+    text TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_agreements (
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    agreement_id INT NOT NULL REFERENCES agreements(id) ON DELETE RESTRICT,
+    accepted_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    PRIMARY KEY (user_id, agreement_id)
+);
 
 CREATE INDEX IF NOT EXISTS idx_games_player ON games(player_id);
-CREATE INDEX IF NOT EXISTS idx_game_questions_game ON game_questions(game_id);
+CREATE INDEX IF NOT EXISTS idx_game_questions_game
+    ON game_questions(game_id, position);

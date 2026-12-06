@@ -1,20 +1,16 @@
-%% Container Diagram (C4 Level 2)
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#438DD5"}}}%%
+%% C4 Container Diagram (Level 2)
 %% Shows the internal containers and their interactions.
 
-graph TD
-  subgraph Bot
-    BotProcess[Telegram Bot Process]
-  end
+C4Container
+  Container(bot, "Telegram Bot", "Handles Telegram webhook, processes user commands")
+  Container(api, "FastAPI Service", "Business logic, exposes REST endpoints, uses async dependencies")
+  Container(db, "PostgreSQL Database", "Persistent storage for users and games")
+  Container(extAPI, "Ice & Fire API", "External REST service providing data")
+  Container(adminPanel, "Admin Dashboard", "Web UI for bot configuration")
 
-  subgraph API
-    APIServer[FastAPI Server]
-    DBConn[PostgreSQL Connection]
-  end
-
-  subgraph ExternalAPI_Group [External API]
-    ExternalAPI[an-api-of-ice-and-fire]
-  end
-
-  BotProcess -->|HTTP REST| APIServer
-  APIServer -->|SQL| DBConn
-  APIServer -->|HTTP GET| ExternalAPI
+  Rel(bot, api, "HTTP REST")
+  Rel(api, db, "SQL")
+  Rel(api, extAPI, "HTTP GET")
+  Rel(extAPI, api, "HTTP response")
+  Rel(adminPanel, api, "HTTP REST")

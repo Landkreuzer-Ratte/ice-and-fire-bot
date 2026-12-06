@@ -1,6 +1,6 @@
 *.txt
 Course.md
-docs/api_readme.md
+docs/bot docs/
 # --- Python ---
 __pycache__/
 *.pyc
