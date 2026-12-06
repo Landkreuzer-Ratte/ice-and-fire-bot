@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -85,14 +85,17 @@ async def register(
 
 
 @router.post("/login", response_model=AuthResponse)
-async def login(req: AuthLoginRequest, db: AsyncSession = Depends(get_session)):
-    user = await db.scalar(select(User).where(User.username == req.username))
+async def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: AsyncSession = Depends(get_session),
+):
+    user = await db.scalar(select(User).where(User.username == form_data.username))
     if user is None:
         raise HTTPException(
             status_code=400, detail="Incorrect username or password"
         )
     try:
-        ph.verify(user.password_hash, req.password)
+        ph.verify(user.password_hash, form_data.password)
     except Exception:
         raise HTTPException(
             status_code=400, detail="Incorrect username or password"
