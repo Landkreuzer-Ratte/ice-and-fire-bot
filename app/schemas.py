@@ -89,3 +89,8 @@ class LeaderboardEntry(BaseModel):
     score: int
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class TelegramLoginRequest(BaseModel):
+    telegram_id: int
+    username: str = Field(min_length=1, max_length=255)
