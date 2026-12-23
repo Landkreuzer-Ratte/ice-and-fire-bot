@@ -15,7 +15,7 @@ from app.config import (
 )
 from app.database import AsyncSession, get_session
 from app.models import User
-from app.schemas import AuthLoginRequest, AuthRegisterRequest, AuthResponse
+from app.schemas import AuthLoginRequest, AuthRegisterRequest, AuthResponse, TelegramLoginRequest
 
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -101,5 +101,26 @@ async def login(
             status_code=400, detail="Incorrect username or password"
         )
 
+    token = create_access_token({"sub": str(user.id)})
+    return AuthResponse(access_token=token)
+
+
+@router.post("/telegram", response_model=AuthResponse)
+async def telegram_login(
+    req: TelegramLoginRequest,
+    db: AsyncSession = Depends(get_session),
+):
+    """Вход/регистрация по Telegram ID (для бота)."""
+    user = await db.scalar(select(User).where(User.telegram_id == req.telegram_id))
+    if user is None:
+        # Создаём пользователя с недоступным паролем (бот пароль не использует).
+        user = User(
+            username=req.username,
+            password_hash=ph.hash(uuid.uuid4().hex),
+            telegram_id=req.telegram_id,
+        )
+        db.add(user)
+        await db.commit()
+        await db.refresh(user)
     token = create_access_token({"sub": str(user.id)})
     return AuthResponse(access_token=token)

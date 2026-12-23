@@ -14,6 +14,7 @@ from app.schemas import (
     GameQuestionResponse,
     GameStartResponse,
     GameStatsResponse,
+    LeaderboardEntry,
     Option,
 )
 from app.services.external_api import ExternalAPIService
@@ -21,6 +22,33 @@ from app.services.external_api import ExternalAPIService
 router = APIRouter()
 api_service = ExternalAPIService()
 
+
+@router.get("/leaderboard", response_model=list[LeaderboardEntry])
+async def leaderboard(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+    limit: int = 10,
+):
+    """Топ игроков по сумме очков во всех завершённых играх"""
+    subq = (
+        select(
+            Game.player_id.label("player_id"),
+            func.sum(Game.score).label("total_score"),
+        )
+        .where(Game.status == "finished")
+        .group_by(Game.player_id)
+        .subquery()
+    )
+    rows = await db.execute(
+        select(User.id, User.username, subq.c.total_score)
+        .join(subq, subq.c.player_id == User.id)
+        .order_by(subq.c.total_score.desc())
+        .limit(limit)
+    )
+    return [
+        LeaderboardEntry(user_id=r[0], username=r[1], score=int(r[2] or 0))
+        for r in rows
+    ]
 
 def _to_question_response(q: GameQuestion) -> GameQuestionResponse:
     """Convert ORM question to public DTO – strips ``is_correct``."""
