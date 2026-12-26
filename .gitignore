@@ -1,46 +1,20 @@
 .env
 .env.*
 !.env.example
-secrets.json
-credentials.json
-*.pem
-*.key
 
 Course.md
 docs/bot docs
 
 # Python
+.venv/
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
 
-
-.venv/
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 uvicorn.workers.*
 
 *.db
@@ -48,25 +22,9 @@ uvicorn.workers.*
 *.sql.backup
 pgdata/
 
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.dmypy.json
-dmypy.json
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
-*.cover
-.hypothesis/
-.tox/
-.nox/
-
 *.txt
 !requirements*.txt
 !dev-requirements*.txt
-!LICENSE*.txt
-
 
 docker-compose.override.yml
 docker-compose.override.yaml
@@ -75,16 +33,8 @@ docker-compose.override.yaml
 
 .idea/
 .vscode/
-*.swp
-*.swo
-*~
-.project
-.pydevproject
-.settings/
 
 logs/
 *.log
 *.tmp
 *.temp
-*.bak
-*.orig
