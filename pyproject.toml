@@ -1,21 +1,32 @@
 [project]
 name = "ice-and-fire-bot"
 version = "1.0.0"
-description = "Telegram quiz bot for Game of Thrones" 
-authors = [{name = "AV", email = "almen69@yandex.ru"}] #TODO: Add your name and email
-requires-python = ">=3.9"
-dynamic = ["optional-dependencies"]
+description = "Telegram quiz bot for Game of Thrones"
+authors = [{name = "AV", email = "biba@example.com"}]
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "sqlalchemy>=2.0",
+    "asyncpg>=0.29",
+    "httpx>=0.27",
+    "argon2-cffi>=23.1",
+    "python-jose>=3.3",
+    "python-dotenv>=1.0",
+    "aiogram>=3.4,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.27",
+    "ruff>=0.4",
+]
 
 [build-system]
 requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.dynamic]
-optional-dependencies = {dev = {file = ["dev-requirements.txt"]}} # add packages for development in the dev-requirements.txt file
-
-[project.scripts]
-# TODO: add your CLI entry points here
-
-
-
-
+[tool.setuptools]
+packages = ["app", "app.routers", "app.services", "bot"]
