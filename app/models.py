@@ -109,8 +109,11 @@ class GameQuestion(Base):
 
     game: Mapped["Game"] = relationship("Game", back_populates="questions")
     answers: Mapped[List["GameAnswer"]] = relationship(
-        "GameAnswer", back_populates="question", cascade="all, delete-orphan"
-    )
+    "GameAnswer",
+    back_populates="question",
+    cascade="all, delete-orphan",
+    overlaps="answers,game",
+)
 
 
 class GameAnswer(Base):
@@ -146,10 +149,16 @@ class GameAnswer(Base):
         CheckConstraint("option_index >= 0", name="chk_game_answer_option_index"),
     )
 
-    game: Mapped["Game"] = relationship("Game", back_populates="answers")
+    game: Mapped["Game"] = relationship(
+    "Game",
+    back_populates="answers",
+    overlaps="answers",
+)
     question: Mapped["GameQuestion"] = relationship(
-        "GameQuestion", back_populates="answers"
-    )
+    "GameQuestion",
+    back_populates="answers",
+    overlaps="answers,game",
+)
 
 
 class Agreement(Base):
