@@ -11,22 +11,27 @@ if env_path.exists():
     load_dotenv(dotenv_path=env_path)
 
 
-# postgresql+asyncpg://user:password@host:port/dbname
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5432/icefire",
-)
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL not setted. Must be in .env")
 
 
-# потом поменять надо через .env вроде или как-то иначк
-JWT_SECRET_KEY = os.getenv(
-    "JWT_SECRET_KEY",
-    "ляляля тополя",
-)
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+if not JWT_SECRET_KEY:
+    raise RuntimeError("JWT_SECRET_KEY must be set in .env грг")
+
+if len(JWT_SECRET_KEY) < 32:
+    raise RuntimeError("JWT_SECRET_KEY too short (min 32 chars)")
+
+
 JWT_ALGORITHM = "HS256"
 JWT_ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1 day
 
-#  Ice & Fire API
+#  Ice Fire API
 ICE_AND_FIRE_API_URL = os.getenv(
     "ICE_AND_FIRE_API_URL", "https://www.anapioficeandfire.com/api"
 )
+
+BOT_SHARED_SECRET = os.getenv("BOT_SHARED_SECRET")
+if not BOT_SHARED_SECRET:
+    raise RuntimeError("BOT_SHARED_SECRET not setted in .env")

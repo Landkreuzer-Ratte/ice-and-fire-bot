@@ -9,3 +9,7 @@ if env_path.exists():
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
+
+BOT_SHARED_SECRET = os.getenv("BOT_SHARED_SECRET")
+if not BOT_SHARED_SECRET:
+    raise RuntimeError("BOT_SHARED_SECRET not set in .env")

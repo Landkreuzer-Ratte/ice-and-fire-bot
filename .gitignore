@@ -1,7 +1,9 @@
 *.txt
 Course.md
 docs/bot docs/
-# --- Python ---
+.env.*
+!.env.example
+#  Python 
 __pycache__/
 *.pyc
 *.pyo
@@ -14,21 +16,21 @@ env/
 dist/
 build/
 
-# --- FastAPI / ASGI ---
+#  FastAPI / ASGI 
 uvicorn.workers.*
 
-# --- PostgreSQL ---
+#  PostgreSQL 
 *.db
 *.pg_dump
 *.sql.backup
 pgdata/
 
-# --- Docker ---
+#  Docker
 docker-compose.override.yml
 .Dockerfile
 .docker/
 
-# --- IDE ---
+# IDE
 .idea/
 .vscode/
 *.swp
@@ -36,12 +38,11 @@ docker-compose.override.yml
 *~
 .DS_Store
 
-# --- Секретные данные ---
 secrets.json
 credentials.json
 *.pem
 *.key
 
-# --- Логирование ---
+#  Лог
 logs/
 *.log

@@ -6,8 +6,9 @@ import httpx
 
 
 class ApiClient:
-    def __init__(self, base_url: str, timeout: float = 10.0):
+    def __init__(self, base_url: str, bot_secret: str, timeout: float = 10.0):
         self.base_url = base_url.rstrip("/")
+        self.bot_secret = bot_secret
         self.client = httpx.AsyncClient(timeout=timeout)
 
     async def close(self) -> None:
@@ -21,6 +22,7 @@ class ApiClient:
         r = await self.client.post(
             f"{self.base_url}/auth/telegram",
             json={"telegram_id": telegram_id, "username": username},
+            headers={"X-Bot-Secret": self.bot_secret},
         )
         r.raise_for_status()
         return r.json()["access_token"]

@@ -1,3 +1,6 @@
+-- Пароль роли задаётся отдельно
+-- ALTER ROLE ice_and_fire_app PASSWORD '<пароль из .env>';
+
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 DO $$
@@ -70,3 +73,16 @@ CREATE TABLE IF NOT EXISTS user_agreements (
 CREATE INDEX IF NOT EXISTS idx_games_player ON games(player_id);
 CREATE INDEX IF NOT EXISTS idx_game_questions_game
     ON game_questions(game_id, position);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ice_and_fire_app') THEN
+        CREATE ROLE ice_and_fire_app LOGIN;
+    END IF;
+END$$;
+
+GRANT CONNECT ON DATABASE ice_and_fire_bot TO ice_and_fire_app;
+GRANT USAGE, CREATE ON SCHEMA public TO ice_and_fire_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ice_and_fire_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ice_and_fire_app;

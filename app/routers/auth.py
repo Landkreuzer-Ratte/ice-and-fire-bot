@@ -2,20 +2,23 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
-from fastapi import APIRouter, Depends, HTTPException, status
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from pydantic import ValidationError
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.config import (
+    BOT_SHARED_SECRET,
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES,
     JWT_ALGORITHM,
     JWT_SECRET_KEY,
 )
 from app.database import AsyncSession, get_session
 from app.models import User
-from app.schemas import AuthLoginRequest, AuthRegisterRequest, AuthResponse, TelegramLoginRequest
+from app.schemas import AuthRegisterRequest, AuthResponse, TelegramLoginRequest
 
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -91,15 +94,13 @@ async def login(
 ):
     user = await db.scalar(select(User).where(User.username == form_data.username))
     if user is None:
-        raise HTTPException(
-            status_code=400, detail="Incorrect username or password"
-        )
+        # фитивная проверка дабы не палить наличие пользователя по времени ответа
+        ph.hash("dummy")
+        raise HTTPException(status_code=400, detail="Incorrect username or password")
     try:
         ph.verify(user.password_hash, form_data.password)
-    except Exception:
-        raise HTTPException(
-            status_code=400, detail="Incorrect username or password"
-        )
+    except (VerifyMismatchError, VerificationError, InvalidHashError):
+        raise HTTPException(status_code=400, detail="Incorrect username or password")
 
     token = create_access_token({"sub": str(user.id)})
     return AuthResponse(access_token=token)
@@ -109,18 +110,32 @@ async def login(
 async def telegram_login(
     req: TelegramLoginRequest,
     db: AsyncSession = Depends(get_session),
+    x_bot_secret: str = Header(..., alias="X-Bot-Secret"),
 ):
-    """Вход/регистрация по Telegram ID (для бота)."""
+    """Вход/регистрация по Telegram ID"""
+    if x_bot_secret != BOT_SHARED_SECRET:
+        raise HTTPException(status_code=403, detail="Forbidden")
     user = await db.scalar(select(User).where(User.telegram_id == req.telegram_id))
     if user is None:
-        # Создаём пользователя с недоступным паролем (бот пароль не использует).
-        user = User(
-            username=req.username,
-            password_hash=ph.hash(uuid.uuid4().hex),
-            telegram_id=req.telegram_id,
-        )
-        db.add(user)
-        await db.commit()
-        await db.refresh(user)
+        try:
+            user = User(
+                username=req.username,
+                password_hash=ph.hash(uuid.uuid4().hex),
+                telegram_id=req.telegram_id,
+            )
+            db.add(user)
+            await db.commit()
+            await db.refresh(user)
+        except IntegrityError:
+            await db.rollback()
+            # username занят делаем уникальный суффикс
+            user = User(
+                username=f"{req.username}_{uuid.uuid4().hex[:6]}",
+                password_hash=ph.hash(uuid.uuid4().hex),
+                telegram_id=req.telegram_id,
+            )
+            db.add(user)
+            await db.commit()
+            await db.refresh(user)
     token = create_access_token({"sub": str(user.id)})
     return AuthResponse(access_token=token)
