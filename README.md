@@ -338,4 +338,4 @@ python -m pytest --cov=app --cov=bot --cov-report=term-missing
    python -m bot.main
    ```
 
-6. **В Telegram:** найти бота по username, отправить `/start` - должен прийти первый вопрос (после принятия соглашения, если оно есть в БД).
+6. **В Telegram:** найти бота по username(@ice_fire_quiz_bot у меня к примеру), отправить `/start` - должен прийти первый вопрос (после принятия соглашения, если оно есть в БД).
