@@ -1,9 +1,3 @@
-"""User agreement handling.
-
-The bot must present the latest agreement to the user on the first
-interaction.  The API exposes the agreement text and allows the user to
-accept it, storing the acceptance timestamp.
-"""
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
